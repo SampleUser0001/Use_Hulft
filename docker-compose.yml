@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hulft-postgres
+    environment:
+      POSTGRES_DB: hulft
+      POSTGRES_USER: hulft
+      POSTGRES_PASSWORD: hulftpassword
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hulft"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hulft-transfer:
+    image: 709825985650.dkr.ecr.us-east-1.amazonaws.com/saison-information-systems-co/hulft10-container-transfer:10.5.0-20250929
+    container_name: hulft-transfer
+    environment:
+      HULFT_TRANSFER_CONTROL_URL: http://hulft-control:8008
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    restart: unless-stopped
+
+  hulft-control:
+    image: 709825985650.dkr.ecr.us-east-1.amazonaws.com/saison-information-systems-co/hulft10-container-control:10.5.0-20250929
+    container_name: hulft-control
+    environment:
+      AWS_DEFAULT_REGION: ap-northeast-1
+    command:
+      - "--column-encryption-key=HulftEncryptKey1"
+      - "--control-container-endpoint-url=http://hulft-control:8008"
+      - "--db-host=hulft-postgres"
+      - "--db-name=hulft"
+      - "--db-username=hulft"
+      - "--db-password=hulftpassword"
+      - "--transfer-container-endpoint-url=http://hulft-transfer:9000"
+      - "--transfer-container-direct-communication-port=9001"
+      - "--transfer-container-direct-communication-protocol=TCP"
+    ports:
+      - "8008:8008"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      hulft-transfer:
+        condition: service_started
+    restart: unless-stopped

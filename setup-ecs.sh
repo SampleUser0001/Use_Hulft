@@ -24,6 +24,7 @@ SG_ID=$(aws ec2 create-security-group \
   --description "Security group for HULFT ECS" \
   --vpc-id "$VPC_ID" \
   --region "$REGION" \
+  --tag-specifications "ResourceType=security-group,Tags=[{Key=Name,Value=${SG_NAME}}]" \
   --query "GroupId" --output text)
 echo "Security Group ID: $SG_ID"
 

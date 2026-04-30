@@ -22,36 +22,45 @@ https://aws.amazon.com/marketplace/pp/prodview-46o6kapgcvvey
 
 ``` json
 {
-	"Version": "2012-10-17",
-	"Statement": [
-		{
-			"Effect": "Allow",
-			"Action": [
-				"aws-marketplace:RegisterUsage",
-				"ec2:CreateSecurityGroup",
-				"ec2:AuthorizeSecurityGroupIngress",
-				"ec2:CreateTags",
-				"iam:CreateRole",
-				"iam:AttachRolePolicy",
-				"iam:PutRolePolicy",
-				"logs:CreateLogGroup",
-				"ecs:RegisterTaskDefinition",
-				"ecs:CreateCluster",
-				"ecs:CreateService"
-			],
-			"Resource": "*"
-		},
-		{
-			"Effect": "Allow",
-			"Action": "iam:PassRole",
-			"Resource": [
-				"arn:aws:iam::803549425051:role/hulft-task-execution-role",
-				"arn:aws:iam::803549425051:role/hulft-task-role"
-			]
-		}
-	]
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "aws-marketplace:RegisterUsage",
+                "ec2:CreateSecurityGroup",
+                "ec2:AuthorizeSecurityGroupIngress",
+                "ec2:CreateTags",
+                "iam:CreateRole",
+                "iam:AttachRolePolicy",
+                "iam:PutRolePolicy",
+                "logs:CreateLogGroup",
+                "ecs:RegisterTaskDefinition",
+                "ecs:CreateCluster",
+                "ecs:CreateService"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": [
+                "arn:aws:iam::803549425051:role/hulft-task-execution-role",
+                "arn:aws:iam::803549425051:role/hulft-task-role"
+            ]
+        }, 
+        {
+            "Effect": "Allow",
+            "Action": [
+                "ecs:DescribeServices",
+                "ecs:DescribeTasks",
+                "ecs:DescribeClusters",
+                "ecs:ListTasks"
+            ],
+            "Resource": "*"
+        }
+    ]
 }
-
 ```
 
 ## 作成されるリソース
@@ -83,6 +92,31 @@ aws ecs describe-services --cluster hulft-cluster --services hulft-service --reg
 ```
 
 コンテナ（postgres → hulft-transfer → hulft-control）の起動には数分かかる場合があります。
+
+## 削除
+
+1. ECSサービス
+    - 下記で`hulft-cluster`を削除
+        - [https://ap-northeast-1.console.aws.amazon.com/ecs/v2/clusters?region=ap-northeast-1](https://ap-northeast-1.console.aws.amazon.com/ecs/v2/clusters?region=ap-northeast-1)
+2. IAMロール
+    - 下記で`hulft`で検索して、引っかかったものを削除
+        - [https://us-east-1.console.aws.amazon.com/iam/home?region=ap-northeast-1#/roles](https://us-east-1.console.aws.amazon.com/iam/home?region=ap-northeast-1#/roles)
+3. セキュリティグループ
+    - 下記で`hulft-sg`を削除
+        - [https://ap-northeast-1.console.aws.amazon.com/ec2/home?region=ap-northeast-1#SecurityGroups:](https://ap-northeast-1.console.aws.amazon.com/ec2/home?region=ap-northeast-1#SecurityGroups:)
+
+### タスクを0にする(課金を止める)
+
+``` bash
+# aws ecs update-service --cluster hulft-cluster --service hulft-service --desired-count 0 --region ap-northeast-1
+bash restart-hulft-service.sh stop
+```
+
+### 再開する
+
+``` bash
+bash restart-hulft-service.sh start 
+```
 
 ## 備考
   

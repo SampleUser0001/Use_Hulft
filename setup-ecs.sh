@@ -134,6 +134,9 @@ aws ecs register-task-definition \
       \"environment\": [
         {\"name\": \"HULFT_TRANSFER_CONTROL_URL\", \"value\": \"http://localhost:8008\"}
       ],
+      \"dependsOn\": [
+        {\"containerName\": \"hulft-control\", \"condition\": \"START\"}
+      ],
       \"logConfiguration\": {
         \"logDriver\": \"awslogs\",
         \"options\": {
@@ -163,8 +166,7 @@ aws ecs register-task-definition \
         \"--transfer-container-direct-communication-protocol=TCP\"
       ],
       \"dependsOn\": [
-        {\"containerName\": \"postgres\", \"condition\": \"HEALTHY\"},
-        {\"containerName\": \"hulft-transfer\", \"condition\": \"START\"}
+        {\"containerName\": \"postgres\", \"condition\": \"HEALTHY\"}
       ],
       \"logConfiguration\": {
         \"logDriver\": \"awslogs\",

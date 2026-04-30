@@ -22,30 +22,68 @@ https://aws.amazon.com/marketplace/pp/prodview-46o6kapgcvvey
 
 ``` json
 {
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": [
-                "ec2:CreateSecurityGroup",
-                "ec2:AuthorizeSecurityGroupIngress",
-                "ec2:DescribeSecurityGroups",
-                "iam:CreateRole",
-                "iam:AttachRolePolicy",
-                "iam:PutRolePolicy",
-                "logs:CreateLogGroup",
-                "ecs:RegisterTaskDefinition",
-                "ecs:CreateCluster",
-                "ecs:CreateService"
-            ],
-            "Resource": "*"
-        }
-    ]
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Effect": "Allow",
+			"Action": [
+				"aws-marketplace:RegisterUsage",
+				"ec2:CreateSecurityGroup",
+				"ec2:AuthorizeSecurityGroupIngress",
+				"ec2:CreateTags",
+				"iam:CreateRole",
+				"iam:AttachRolePolicy",
+				"iam:PutRolePolicy",
+				"logs:CreateLogGroup",
+				"ecs:RegisterTaskDefinition",
+				"ecs:CreateCluster",
+				"ecs:CreateService"
+			],
+			"Resource": "*"
+		},
+		{
+			"Effect": "Allow",
+			"Action": "iam:PassRole",
+			"Resource": [
+				"arn:aws:iam::803549425051:role/hulft-task-execution-role",
+				"arn:aws:iam::803549425051:role/hulft-task-role"
+			]
+		}
+	]
 }
 
 ```
 
-  
+## 作成されるリソース
+
+作成されたリソース                                                                                                                                                                                                                                          
+
+┌─────────────────────────┬─────────────────────────────────┐                                                                                                                                                                                               
+│        リソース         │             名前/ID             │                                                                                                                                                                                               
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ セキュリティグループ    │ 一応隠す (hulft-sg) │
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ IAMロール（実行）       │ hulft-task-execution-role       │                                                                                                                                                                                               
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ IAMロール（タスク）     │ hulft-task-role                 │                                                                                                                                                                                               
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ CloudWatch Logsグループ │ /ecs/hulft                      │                                                                                                                                                                                               
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ ECSタスク定義           │ hulft-task                      │
+├─────────────────────────┼─────────────────────────────────┤
+│ ECSクラスター           │ hulft-cluster                   │
+├─────────────────────────┼─────────────────────────────────┤                                                                                                                                                                                               
+│ ECSサービス             │ hulft-service                   │
+└─────────────────────────┴─────────────────────────────────┘                                                                                                                                                                                               
+
+サービスの起動状況はAWSコンソール（ECS → hulft-cluster → hulft-service）または以下のコマンドで確認できます：
+
+``` bash
+aws ecs describe-services --cluster hulft-cluster --services hulft-service --region ap-northeast-1
+```
+
+コンテナ（postgres → hulft-transfer → hulft-control）の起動には数分かかる場合があります。
+
 ## 備考
   
 `docker-compose.yml`は参考用。使用不可。
